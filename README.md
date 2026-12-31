@@ -15,6 +15,7 @@ It is built for developers who want a focused explanation of the code in front o
 - Use OpenAI-compatible APIs, Gemini, Claude, or local Ollama
 - Store API keys with VS Code SecretStorage
 - Configure model, language, timeout, and context limits
+- Get explanations in French or English
 - Optionally include nearby file context and related workspace snippets
 
 ## Why Use It
@@ -23,22 +24,7 @@ XPlanator is not a code generator. It is a reading and review tool.
 
 Use it when you are onboarding to a codebase, reviewing AI-generated code, learning a new language or framework, or trying to understand a local implementation before editing it. The extension keeps the workflow inside VS Code and limits the request to the code context you choose.
 
-<<<<<<< Updated upstream
-- Local Ollama support when you want model-based explanations on your machine
-- BYOK cloud mode for OpenAI/Codex, Gemini, and Claude
-- No XPlanator backend
-- Explains a selection or the current cursor context
-- Opens from the editor title bar without starting an explanation
-- Lets users tick the sections they want directly in the panel to reduce output tokens
-- `Plus simple` and `Plus detaillé` follow-up buttons
-- Separate sections for summary, details, and takeaway
-- Copy buttons for each section
-- Settings button inside the explanation panel
-- French and English UI/answers
-- Beginner-friendly prompt style
-=======
 ## Privacy And Provider Model
->>>>>>> Stashed changes
 
 XPlanator does not run a hosted backend.
 
@@ -123,7 +109,7 @@ XPlanator: Open Panel
 1. Open the XPlanator panel.
 2. Click `Parametres`.
 3. Choose `Ollama local`, `OpenAI / Codex`, `Gemini`, `Claude`, or `Meta Muse`.
-4. Click `Charger les mod�les disponibles` and choose a model, or enter its name manually. The list may include models that are not compatible with text explanations or not enabled for your account.
+4. Click `Charger les modèles disponibles` and choose a model, or enter its name manually. The list may include models that are not compatible with text explanations or not enabled for your account.
 5. For cloud providers, paste your API key.
 6. Optionally run `Check connection`.
 7. Click `Enregistrer`.
