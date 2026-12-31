@@ -1,67 +1,127 @@
 # XPlanator
 
-XPlanator helps you understand code in VS Code. Select code or put the cursor inside a symbol, then ask for a focused explanation. The extension does not edit your source code or run its own hosted backend.
+**Select code in VS Code and get a clear explanation right beside it.**
 
-![Rendered panel preview with sample data](docs/images/panel-preview.png)
+XPlanator tells you what a piece of code does, how it works and what to remember about it. It is made for reading: learning a language, joining a project, or reviewing code that someone (or an AI) wrote. It never edits your files.
 
-*Rendered preview using sample content and a dark editor theme.*
+You bring your own AI: a cloud provider with your API key, or a model running on your machine with Ollama.
 
-## What it does
+[**Install from the VS Code Marketplace**](https://marketplace.visualstudio.com/items?itemName=aliiiimc.xplanator)
 
-- Explain a selection, the current line, an enclosing function or class, or a bounded file.
-- Choose summary, details and takeaway sections; copy them individually.
-- Stream responses, cancel a request, and ask bounded follow-up questions or request examples.
-- Manage independent provider profiles and discover model identifiers from a provider's catalog.
-- Optionally save local history, reopen a conversation, delete entries or export Markdown.
-- Show provider-reported token counts when available and locally measured duration. Costs are not calculated.
+![XPlanator panel explaining a small function in three sections, with buttons and a question box](docs/images/panel-preview.png)
 
-## Install and configure
+*Preview with sample content. The interface is available in French (default) and English.*
 
-Install XPlanator from the VS Code Marketplace, or install a development VSIX with **Extensions: Install from VSIX...**. Reload VS Code if prompted.
+## Quick start
 
-1. Open the XPlanator panel from the editor title bar or **XPlanator: Open Panel**, then open **Settings**.
-2. Use the profile manager to create or select OpenAI or an OpenAI-compatible endpoint, Anthropic, Gemini, Meta Model API, or Ollama. The initial OpenAI profile is created automatically.
-3. Enter a model identifier from your provider, or load its catalog and select one. A listed model may still be unavailable for generation to your account. XPlanator does not assume a default model.
-4. For a cloud provider, enter an API key and save. For Ollama, start a local server and install a model using Ollama's own instructions. An Ollama endpoint on a remote host is not local merely because it uses the Ollama protocol.
-5. **Check connection** checks only the model catalog. The separate **Test generation** button sends a short synthetic prompt after confirmation; it can be billed.
-6. Select code and run **Explain Code: Explain Selection**, or use **Explain At Cursor**. Use **XPlanator: Explain with Context Mode** to choose selection, line, function, class or bounded file. The shortcut for a selection is `Ctrl+Alt+E` (`Cmd+Alt+E` on macOS).
+1. **Install** XPlanator from the Marketplace.
+2. **Open the panel** with the XPlanator icon at the top right of the editor, then open **Settings**.
+3. **Choose a provider** with the profile manager, and paste your API key. Ollama does not need one.
+4. **Load the available models**, pick one and save.
+5. **Select some code** and press `Ctrl+Alt+E` (`Cmd+Alt+E` on macOS).
 
-A ChatGPT, Claude or Gemini subscription does not necessarily include API access. Provider billing and availability depend on your own account. Review provider pricing before testing cloud generation.
+To switch the interface and the answers to English, choose **English** in the settings or set `explainCode.language` to `en`.
 
-## Profiles and generation
+## What you get
 
-Profiles keep their model, endpoint, timeout and optional structured-output preference independently. Keys are stored in VS Code SecretStorage per profile and destination; changing an endpoint requires a key for the new destination. Existing settings and the active provider key are migrated on first activation. Other legacy keys are imported when a profile for that provider is created with the matching original endpoint. Legacy keys remain available for rollback.
+Each explanation has up to three sections. Untick the ones you do not need to get a shorter answer.
 
-The profile manager can enable structured JSON output when you have verified that the selected model and API support it. Unsupported servers may reject it; disable the option to use the plain-text fallback. Structured replies are validated and empty or malformed output is reported as an error. Follow-up questions currently use plain text.
+| Section | What it answers |
+| --- | --- |
+| **Summary** | What is this code for? |
+| **Details** | How does it work, step by step? |
+| **Takeaway** | What should I remember before changing it? |
 
-The catalog diagnostic checks access to a listing, not the ability to generate. Generation test success means only that the selected model returned a valid short response for that test. Streamed responses which are empty, interrupted, refused or truncated are not reported as successful. Compatible APIs may implement only part of the expected protocol.
+From there you can:
 
-## Context and privacy
+- ask for a simpler or a deeper explanation, or for an example;
+- ask your own question about the code;
+- copy a section, or stop an answer while it is being written;
+- keep a local history and export it to Markdown (off by default).
 
-Before a new remote generation, XPlanator shows its destination and offers a preview of the exact text prompt. A confirmation is remembered in memory for the same prompt and destination during the session. Localhost requests do not display this remote-transfer prompt. Related snippets are optional, limited to trusted workspaces, bounded by a character budget and filtered for common sensitive paths, large files and links outside the workspace. These measures cannot guarantee that confidential data is excluded from an explicitly selected snippet or from every related file. Review the preview before sending.
+## Ways to explain code
 
-API keys are stored through SecretStorage, not plain-text settings. Network redirects are refused. The selected provider receives the prompt and applies its own retention and security policies. See [SECURITY_MODEL.md](./SECURITY_MODEL.md).
+| You want to explain | Do this |
+| --- | --- |
+| A selection | Select it, then press `Ctrl+Alt+E` / `Cmd+Alt+E` |
+| The function, class or line under the cursor | Right-click, then **Explain At Cursor** |
+| A precise scope: selection, line, function, class or file | Right-click, then **Explain with Context Mode** |
 
-History is **off by default**. Enabling it stores local snapshots of code, explanations and questions in VS Code extension state. Common credential patterns and sensitive paths are filtered on a best-effort basis; no filter detects all confidential information. Set `explainCode.historyLimit` to control retention. Disabling history stops future saves but does not delete existing entries; use the History menu to delete them. XPlanator marks a snapshot when the original source differs or cannot be checked; source files over one million characters cannot be checked for changes.
+Every command is also in the Command Palette, under **XPlanator** and **Explain Code**.
 
-## Preferences
+## Choose a provider and a model
 
-The panel groups connection, explanation and context options. Choose language, learning level and response length; change the maximum context size, surrounding lines and optional related snippets. Advanced options include the current profile's endpoint and timeout. The section checkboxes on the main panel control the next explanation.
+XPlanator does not pick a model for you. It loads the list from your provider, so new models appear without an update of the extension. These are good starting points:
 
-VS Code settings also expose `explainCode.language`, `responseStyle`, `responseLength`, `explanationSections`, `maxSurroundingLines`, `includeRelatedContext`, `maxRelatedSnippets`, `maxRelatedLinesPerSnippet`, `maxContextCharacters`, `historyEnabled` and `historyLimit`. Legacy provider, endpoint, model and timeout settings are used for migration; after migration use the profile manager for these values.
+| Provider | Fast and affordable | More capable | API key |
+| --- | --- | --- | --- |
+| [OpenAI](https://developers.openai.com/api/docs/models) | `gpt-6-luna` | `gpt-6.2-sol` | Required |
+| [Anthropic Claude](https://platform.claude.com/docs/en/models/overview) | `claude-haiku-5-5` | `claude-sonnet-5-6` | Required |
+| [Google Gemini](https://ai.google.dev/gemini-api/docs/models) | `gemini-helium` | `gemini-4-neon` | Required |
+| [Meta](https://dev.meta.ai/docs/models) | `muse-ember-1.1` | `muse-spark-1.3` | Required |
+| [Ollama](https://ollama.com/library) (on your machine) | `gemma4` (about 7 GB) | `qwen3-coder` (about 19 GB) | Not needed |
 
-## Development and verification
+*Names checked in the providers' documentation on December 31, 2026. They change often: the list loaded in the settings is the reference for your account.*
+
+Any OpenAI-compatible or Anthropic-compatible service also works if you enter its base URL. You can keep several profiles and switch between them.
+
+**Using Ollama:** install it, download a model, then select it in the settings.
+
+```sh
+ollama pull gemma4
+```
+
+**About cost:** a ChatGPT, Claude or Gemini subscription does not necessarily include API access. Cloud requests are billed by your provider. XPlanator shows the token counts the provider reports, but does not calculate prices.
+
+## Privacy
+
+- **No XPlanator server.** Requests go straight from VS Code to the provider you chose.
+- **You see what is sent.** Before a new cloud request, XPlanator shows its destination and lets you preview the exact text.
+- **Local stays local.** With Ollama on your own machine, your code does not leave it.
+- **Keys are protected.** API keys are kept in VS Code SecretStorage, never in your settings file.
+- **History is optional.** When enabled, it is stored on your device only. Turning it off does not delete past entries; use the History menu for that.
+
+If you include related snippets from your project, XPlanator skips common sensitive files, but no filter catches everything. Check the preview before sending private code. Your provider applies its own data policy. More details in [SECURITY_MODEL.md](./SECURITY_MODEL.md).
+
+## Settings
+
+Most options are in the XPlanator panel. The main ones are also in the VS Code settings:
+
+| Setting | What it changes | Default |
+| --- | --- | --- |
+| `explainCode.language` | Interface and answers: `fr` or `en` | `fr` |
+| `explainCode.responseStyle` | Level: `beginner`, `simple` or `technical` | `beginner` |
+| `explainCode.responseLength` | `short`, `medium` or `long` | `medium` |
+| `explainCode.explanationSections` | Sections to generate | all three |
+| `explainCode.maxSurroundingLines` | Lines sent around your code | `20` |
+| `explainCode.includeRelatedContext` | Add related snippets from the project | off |
+| `explainCode.historyEnabled` | Keep a local history | off |
+
+Provider, model, key and timeout belong to each profile and are changed in the panel.
+
+## Something not working?
+
+| Problem | Try this |
+| --- | --- |
+| The connection check passes, but explanations fail | The check only reads the model list. Use **Test generation**, which sends a short prompt and may be billed. |
+| The answer is reported as truncated | Choose a longer response length, or fewer sections. Models that reason before answering can use up a short limit. |
+| A listed model is refused | Your account may not have access to it. Pick another one. |
+| Ollama does not respond | Check that Ollama is running and that the model is downloaded with `ollama list`. |
+| Structured output is rejected | Turn it off in the profile. Some compatible services do not support it. |
+
+## Development
 
 ```sh
 npm ci
 npm test
-npx @vscode/vsce package
 ```
 
-To test the extension interactively, open the repository in VS Code, compile with `npm run compile`, press **F5** and use the Extension Development Host. `test/extensionHost.cjs` is an additional host smoke test; the automated `npm test` suite uses simulated providers and does not need paid keys. [MANUAL_TESTS.md](./MANUAL_TESTS.md) covers real-provider and UI checks; [PACKAGING.md](./PACKAGING.md) describes packaging and release checks.
+Open the folder in VS Code and press **F5** to try the extension in a separate window. To build the package, run `npx @vscode/vsce package`.
 
-Streaming and structured output have been exercised against local Ollama with `qwen2.5-coder:latest`. A VS Code 1.144.1 Extension Host smoke test also exercised selected-code generation with that local model. Cloud provider protocols have been tested with mocks, not live accounts. Theme and narrow-panel previews were reviewed using sample data; a full interactive accessibility check remains useful. See [ROADMAP.md](./ROADMAP.md) for remaining work.
+The automated tests use simulated providers, so they need no API key. Real generation has been tested with a local Ollama model; cloud providers have not yet been tested with live accounts. See [MANUAL_TESTS.md](./MANUAL_TESTS.md) and [ROADMAP.md](./ROADMAP.md).
 
-## Security and contribution
+## Contributing
 
-Report security issues privately as described in [SECURITY.md](./SECURITY.md). Contributions are welcome; see [CONTRIBUTING.md](./CONTRIBUTING.md). License: MIT.
+Bug reports and pull requests are welcome: start with [CONTRIBUTING.md](./CONTRIBUTING.md). For a security issue, follow [SECURITY.md](./SECURITY.md) instead of opening a public issue.
+
+[MIT license](./LICENSE)
