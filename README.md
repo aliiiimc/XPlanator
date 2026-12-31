@@ -104,7 +104,7 @@ Provider, model, key and timeout belong to each profile and are changed in the p
 | Problem | Try this |
 | --- | --- |
 | The connection check passes, but explanations fail | The check only reads the model list. Use **Test generation**, which sends a short prompt and may be billed. |
-| The answer is reported as truncated | Choose a longer response length, or fewer sections. Models that reason before answering can use up a short limit. |
+| The answer stops at the output limit | Choose a longer response length, fewer sections or another model. Room for reasoning is added for official APIs and Ollama, but not for other compatible services. |
 | A listed model is refused | Your account may not have access to it. Pick another one. |
 | Ollama does not respond | Check that Ollama is running and that the model is downloaded with `ollama list`. |
 | Structured output is rejected | Turn it off in the profile. Some compatible services do not support it. |

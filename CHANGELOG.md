@@ -4,6 +4,10 @@
 
 - Rewrite the README with a quick start, current model examples and troubleshooting.
 - Suggest a current model when no Ollama model is configured.
+- Leave room for reasoning in the output limit, for explanations and generation tests, so reasoning models can finish their answer.
+- Send the chosen response length to the model instead of only limiting tokens.
+- Explain clearly when an answer stops at the output limit.
+- Translate the details section title in the English interface.
 
 ## 0.2.1
 

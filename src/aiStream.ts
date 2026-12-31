@@ -43,6 +43,11 @@ export async function streamGeneration(config: ExtensionConfig, key: string | un
     });
     if (!state.complete) throw new Error("Le flux s'est interrompu avant la fin de la réponse.");
     if (!state.finishReason) throw new Error("Le fournisseur n'a pas confirmé la fin de la réponse.");
+    if (["length", "max_tokens", "max_output_tokens", "MAX_TOKENS"].includes(state.finishReason)) {
+      throw new Error(config.language === "en"
+        ? "The response is incomplete: the model reached the output limit. Choose a longer response, fewer sections or another model."
+        : "La réponse est incomplète : le modèle a atteint la limite de sortie. Choisissez une réponse plus longue, moins de sections ou un autre modèle.");
+    }
     if (state.finishReason && !["stop", "end_turn", "stop_sequence", "STOP"].includes(state.finishReason)) {
       throw new Error("La réponse est incomplète ou refusée par le fournisseur.");
     }

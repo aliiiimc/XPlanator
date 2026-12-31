@@ -1,7 +1,8 @@
+import { lengthInstruction } from "./outputLimits";
 import { ExplanationMode, ExplanationSection, PromptInput, ResponseStyle } from "./types";
 
 export function buildPrompt(input: PromptInput, mode: ExplanationMode): string {
-  const basePrompt = buildBasePrompt(input);
+  const basePrompt = buildBasePrompt(input, mode);
   const lang = input.responseLanguage;
   const isEnglish = lang.toLowerCase().startsWith("en");
 
@@ -73,10 +74,12 @@ Reste pedagogique et clair.`;
   return basePrompt;
 }
 
-function buildBasePrompt(input: PromptInput): string {
+function buildBasePrompt(input: PromptInput, mode: ExplanationMode): string {
   const { context, responseLanguage, responseStyle } = input;
   const isEnglish = responseLanguage.toLowerCase().startsWith("en");
   const styleInstruction = getStyleInstruction(responseStyle, isEnglish);
+  // "Explain more simply" already asks for a short reply.
+  const lengthRule = input.responseLength && mode !== "simple" ? `\n- ${lengthInstruction(input.responseLength, mode, isEnglish)}` : "";
   const format = getResponseFormat(responseLanguage);
   const responseFormat = input.structured
     ? (isEnglish
@@ -145,7 +148,7 @@ Rules:
 - Use plain text. Don't add bold markdown, no asterisks, no decorated lists around headings.
 - When a term is really important for understanding the code (function, variable, class, key concept), wrap it with [[double brackets]].
 - Don't overuse this highlighting: about 3 to 8 important terms maximum.
-- ${styleInstruction}
+- ${styleInstruction}${lengthRule}
 
 Info:
 Language: ${context.languageId}
@@ -192,7 +195,7 @@ Regles :
 - Utilise du texte brut. N'ajoute pas de markdown en gras, pas d'etoiles, pas de listes decorees autour des titres.
 - Quand un terme est vraiment important pour comprendre le code (fonction, variable, classe, concept cle), entoure-le avec [[double crochets]].
 - N'abuse pas de cette mise en valeur : environ 3 a 8 termes importants maximum.
-- ${styleInstruction}
+- ${styleInstruction}${lengthRule}
 
 Informations :
 Langage : ${context.languageId}

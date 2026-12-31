@@ -83,6 +83,7 @@ export interface PromptInput {
   context: CodeContext;
   responseLanguage: string;
   responseStyle: ResponseStyle;
+  responseLength?: ResponseLength;
   explanationSections: ExplanationSection[];
   structured?: boolean;
 }

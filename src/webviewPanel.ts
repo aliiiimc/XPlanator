@@ -1251,7 +1251,7 @@ function getUiText(language: UiLanguage): Record<string, string> {
       settings: "Settings",
       settingsButton: "Settings",
       generalIdea: "Big picture",
-      details: "Fonctionnement",
+      details: "How it works",
       takeaway: "Key takeaway",
       hint: "Tip: select only the part that blocks you to get a sharper explanation.",
       loadModels: "Load available models",

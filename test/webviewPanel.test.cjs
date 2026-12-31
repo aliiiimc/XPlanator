@@ -32,6 +32,9 @@ test('webview renders safe HTML and keeps settings drafts while generation finis
     panel.showExplanation({ codeContext: context, explanation: 'Détails: <img src=x onerror=alert(1)>' }, 'fr', sections);
     assert.doesNotMatch(surface.webview.html, /<img src=x/);
     assert.match(surface.webview.html, /&lt;img src=x/);
+    panel.showExplanation({ codeContext: context, explanation: 'Details: ok' }, 'en', sections);
+    assert.match(surface.webview.html, /How it works/);
+    assert.doesNotMatch(surface.webview.html, /Fonctionnement/);
     const script = surface.webview.html.match(/<script nonce="[^"]+">([\s\S]*?)<\/script>/)[1];
     assert.doesNotThrow(() => new vm.Script(script));
   } finally { Module._load = original; }

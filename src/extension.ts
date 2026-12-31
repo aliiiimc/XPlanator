@@ -7,6 +7,7 @@ import { newProfile, ProfileRepository, ProviderProfile } from "./profiles";
 import { buildFollowUpPrompt, ConversationTurn } from "./conversation";
 import { HistoryEntry, HistoryRepository, historyAsMarkdown } from "./history";
 import { GenerationUsage } from "./aiStream";
+import { explanationTokenLimit, testTokenLimit } from "./outputLimits";
 import { formatUsage } from "./usage";
 import {
   CodeContext,
@@ -39,8 +40,6 @@ let lastAttemptQuestion: string | undefined;
 const confirmedContexts = new Set<string>();
 let historyRepository: HistoryRepository;
 let currentHistoryId: string | undefined;
-
-const outputBudgets = { short: 1024, medium: 2048, long: 4096 } as const;
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const aiClient = new AiClient();
@@ -370,19 +369,20 @@ async function explainFromContext(
   }
 
   const prompt = question && lastExplanationState
-    ? buildFollowUpPrompt(codeContext, initialExplanation, conversation, question, config.language, config.responseStyle)
+    ? buildFollowUpPrompt(codeContext, initialExplanation, conversation, question, config.language, config.responseStyle, config.responseLength)
     : buildPrompt(
     {
       context: codeContext,
       responseLanguage: config.language,
       responseStyle: config.responseStyle,
+      responseLength: config.responseLength,
       explanationSections: config.explanationSections,
       structured: !question && Boolean(profile.structuredOutput)
     },
     mode
   );
 
-  const maxTokens = mode === "detailed" ? Math.min(8192, outputBudgets[config.responseLength] * 2) : outputBudgets[config.responseLength];
+  const maxTokens = explanationTokenLimit(config, mode);
   if (!(await confirmRemoteContext(config, codeContext, prompt, maxTokens))) {
     if (activeGeneration === controller) activeGeneration = undefined;
     return;
@@ -577,7 +577,7 @@ async function testSettingsGeneration(panel: ExplanationPanel, aiClient: AiClien
     const structured = Boolean(activeProfile().structuredOutput);
     await aiClient.generateStream(preview, { prompt: structured
       ? 'Return a JSON object with string fields "summary", "details", and "takeaway"; make summary say OK and leave the others empty.'
-      : "Reply with OK.", maxTokens: 128, structured,
+      : "Reply with OK.", maxTokens: testTokenLimit(preview), structured,
       signal: new AbortController().signal, onText: () => {} }, key);
     latestProviderStatus = { kind: "success", message: preview.language === "fr" ? "Génération de test réussie. Cette requête peut être facturée." : "Test generation succeeded. This request may be billed." };
     generationVerified = true;
@@ -693,7 +693,7 @@ async function confirmRemoteContext(config: ExtensionConfig, code: CodeContext, 
   const endpoint = endpointFor(config);
   const hostname = new URL(endpoint).hostname.toLowerCase();
   if (["localhost", "127.0.0.1", "[::1]"].includes(hostname)) return true;
-  const preview = `Destination : ${endpoint}\nModèle : ${config.model}\nBudget de sortie demandé : ${maxTokens} tokens\nFichier : ${code.fileName} (${code.startLine}–${code.endLine})\n\nCONTENU ENVOYÉ AU MODÈLE\n\n${prompt}`;
+  const preview = `Destination : ${endpoint}\nModèle : ${config.model}\nLimite de sortie : ${maxTokens} tokens, raisonnement compris\nFichier : ${code.fileName} (${code.startLine}–${code.endLine})\n\nCONTENU ENVOYÉ AU MODÈLE\n\n${prompt}`;
   const fingerprint = createHash("sha256").update(endpoint).update(preview).digest("hex");
   if (confirmedContexts.has(fingerprint)) return true;
   while (true) {
