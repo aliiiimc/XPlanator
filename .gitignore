@@ -1,7 +1,26 @@
+# Dependencies
 node_modules/
+
+# Build output
 out/
-.vscode-test/
 *.vsix
-*.log
+*.tsbuildinfo
+
+# Tests
+.vscode-test/
+coverage/
+
+# Local AI tools
+.commandcode/
+
+# Secrets
 .env
 .env.*
+!.env.example
+
+# Logs
+*.log
+
+# System files
+.DS_Store
+Thumbs.db
