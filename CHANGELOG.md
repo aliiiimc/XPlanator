@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.2
 
 - Rewrite the README with a quick start, current model examples and troubleshooting.
 - Suggest a current model when no Ollama model is configured.
